@@ -20,7 +20,9 @@ jobs:
           fi
       - name: Build
         working-directory: lafamingus
-        run: sh gradlew build --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
       - uses: actions/upload-artifact@v7
         with:
           name: lafamingus-mod
