@@ -1,0 +1,27 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Unpack project
+        run: unzip -o '*.zip'
+      - name: Custom sound (if uploaded)
+        run: |
+          f=$(find . -maxdepth 1 -name 'appear.*' | head -n1)
+          if [ -n "$f" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+            ffmpeg -y -i "$f" -vn -ac 1 -c:a libvorbis lafamingus/src/main/resources/assets/lafamingus/sounds/appear.ogg
+          fi
+      - name: Build
+        working-directory: lafamingus
+        run: sh gradlew build --no-daemon
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lafamingus-mod
+          path: lafamingus/build/libs/*.jar
